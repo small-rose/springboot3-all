@@ -122,7 +122,40 @@ curl 'http://localhost:8082/api/tx/records'
 | 正常提交 | `POST /api/tx/commit?name=commit-demo&age=20` | `OK: 两库写入完成并统一提交` | **1** | **1** |
 | 异常回滚 | `POST /api/tx/rollback?name=rollback-demo&age=30` | `OK: 已按预期跨库回滚（模拟业务失败，验证跨库回滚）` | **1** | **1** |
 
-**结论**：提交时两个独立库同时落库；方法内抛异常时两个库均无新增记录 —— Atomikos JTA 的跨库原子性实测通过。验证后库中留有 m1 / m2 各一条 `commit-demo` 数据，如需清理可执行 `DELETE FROM bp_demo_m1.T_M1` 与 `DELETE FROM bp_demo_m2.T_M2`。
+**结论**：提交时两个独立库同时落库；方法内抛异常时两个库均无新增记录 —— Atomikos JTA 的跨库原子性实测通过。验证后库中留有 m1 / m2 各一条 `commit-demo` 数据。
+
+### 4.4 MockMvc 自动化测试实测结果（2026-12-04）
+
+测试类：`src/test/java/com/small/rose/distributedtx/Sb3DistributedtxJtaAtomikosApplicationTests.java`
+
+- 使用 `@AutoConfigureMockMvc` + `MockMvc` 在进程内发请求，`andDo(print())` 打印完整请求/响应报文，同时用 log 输出响应体
+- **测试类不加 `@Transactional`**：否则测试事务会包裹业务事务、吞掉 JTA 回滚边界，回滚场景测不出来
+- `@TestPropertySource` 将 Atomikos 事务日志隔离到 `target/test-txlogs`，避免与正在运行的应用抢占日志目录
+- pom 补 `spring-boot-starter-test`（test scope）
+
+运行命令：
+
+```bash
+TEMP=E:/wbtmp TMP=E:/wbtmp mvn -f pom.xml \
+  -Dmaven.repo.local=D:/Apache/localRepository test
+```
+
+结果：`Tests run: 2, Failures: 0, Errors: 0, BUILD SUCCESS`
+
+| 步骤 | 请求 | 响应体 | T_M1 | T_M2 |
+|------|------|--------|------|------|
+| 初始 | `GET /api/tx/records` | `T_M1(m1库)=1, T_M2(m2库)=1` | 1 | 1 |
+| 正常提交 | `POST /api/tx/commit?name=mock-commit&age=20` | `OK: 两库写入完成并统一提交` | **2** | **2** |
+| 异常回滚 | `POST /api/tx/rollback?name=mock-rollback&age=30` | `OK: 已按预期跨库回滚（模拟业务失败，验证跨库回滚）` | **2** | **2** |
+
+> 初始值为 `1/1` 是 4.3 节 curl 验证留下的 `commit-demo`；提交后 `2/2`、回滚后仍 `2/2`，再次印证跨库原子性。
+
+**清理 SQL**（涵盖 4.3 / 4.4 两批实测数据）：
+
+```sql
+DELETE FROM bp_demo_m1.T_M1 WHERE NAME IN ('commit-demo', 'mock-commit');
+DELETE FROM bp_demo_m2.T_M2 WHERE NAME IN ('commit-demo', 'mock-commit');
+```
 
 ---
 
