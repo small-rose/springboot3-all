@@ -1,0 +1,43 @@
+server:
+  port: 8083
+
+spring:
+  application:
+    name: boot3-kafka
+  jackson:
+    default-property-inclusion: non_null
+  kafka:
+    # 真实环境由 docker-compose.yml 提供；测试由 @EmbeddedKafka 自动覆盖
+    bootstrap-servers: ${KAFKA_BOOTSTRAP_SERVERS:localhost:9092}
+
+    producer:
+      key-serializer: org.apache.kafka.common.serialization.StringSerializer
+      value-serializer: org.springframework.kafka.support.serializer.JsonSerializer
+      acks: all
+      retries: 10
+      properties:
+        enable.idempotence: true                        # 案例 9：幂等生产者，防止重试产生重复消息
+        compression.type: lz4                           # 压缩降低网络与存储开销
+        linger.ms: 10                                   # 批量发送等待窗口
+        batch.size: 16384
+        max.in.flight.requests.per.connection: 5
+        transaction.timeout.ms: 60000
+
+    consumer:
+      key-deserializer: org.apache.kafka.common.serialization.StringDeserializer
+      value-deserializer: org.springframework.kafka.support.serializer.JsonDeserializer
+      group-id: default-group
+      auto-offset-reset: earliest
+      enable-auto-commit: false                         # 由容器 ackMode 控制提交时机
+      properties:
+        spring.json.trusted.packages: com.small.rose.boot3kafka.dto
+        isolation.level: read_committed                 # 案例 8/12：只读已提交事务消息
+
+    listener:
+      ack-mode: batch
+      concurrency: 1
+
+logging:
+  level:
+    org.apache.kafka: warn
+    org.springframework.kafka: info
