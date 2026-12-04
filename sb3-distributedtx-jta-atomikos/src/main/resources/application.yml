@@ -1,0 +1,28 @@
+server:
+  port: 8082
+
+spring:
+  application:
+    name: sb3-distributedtx-jta-atomikos
+  # 前缀沿用 druid.master1/master2，仅用于 @ConfigurationProperties 绑定连接参数；
+  # 真正的数据源由 AtomikosDataSourceBean 包装 MysqlXADataSource 创建（见 DataSourceConfig）
+  datasource:
+    druid:
+      master1:
+        driver-class-name: com.mysql.cj.jdbc.Driver
+        url: jdbc:mysql://127.0.0.1:3306/bp_demo_m1?useUnicode=true&characterEncoding=utf8&serverTimezone=GMT%2B8&useSSL=false
+        username: bp_demo_m1
+        password: bp_demo_m1
+      master2:
+        driver-class-name: com.mysql.cj.jdbc.Driver
+        url: jdbc:mysql://127.0.0.1:3306/bp_demo_m2?useUnicode=true&characterEncoding=utf8&serverTimezone=GMT%2B8&useSSL=false
+        username: bp_demo_m2
+        password: bp_demo_m2
+
+mybatis:
+  # mapper XML 由 MybatisM1Config / MybatisM2Config 分别扫描，无需全局 config-location
+  mapper-locations: classpath*:mapper/*/*.xml
+
+logging:
+  level:
+    com.small.rose.distributedtx.mapper: debug

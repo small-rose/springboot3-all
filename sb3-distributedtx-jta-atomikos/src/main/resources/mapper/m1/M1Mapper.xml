@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.small.rose.distributedtx.mapper.m1.M1Mapper">
+
+    <insert id="insertM1">
+        INSERT INTO T_M1 (NAME, AGE) VALUES (#{name}, #{age})
+    </insert>
+
+    <select id="countAll" resultType="int">
+        SELECT COUNT(*) FROM T_M1
+    </select>
+
+</mapper>
