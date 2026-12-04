@@ -1,0 +1,56 @@
+server:
+  port: 8081
+
+spring:
+  application:
+    name: pulsar-prod-demo
+  pulsar:
+    transaction:
+      enabled: true   # 全局打开 Spring Pulsaraz 事务支持，默认 false
+    client:
+      service-url: pulsar://localhost:6650          # 二进制协议端口，不是 8080
+      connection-timeout: 10s
+      operation-timeout: 30s
+      lookup-timeout: 5s
+      # 事务客户端开关（Broker 端也要开，见下）
+      enable-transaction: true    # 原生 client 层也要开（Broker 端三开关见 broker.conf.snippet）
+      threads:
+        io: 8
+        listener: 16
+    admin:
+      service-url: http://localhost:8080            # HTTP 端口，用于建 Topic
+      connection-timeout: 1m
+      read-timeout: 1m
+      request-timeout: 5m
+    defaults:
+      topic:
+        tenant: public
+        namespace: default
+        enabled: true
+    producer:
+      send-timeout: 30s
+      batching-enabled: true
+      batching-max-messages: 1000
+      batching-max-publish-delay: 10ms
+      compression-type: LZ4
+      cache:
+        expire-after-access: 30m
+        maximum-size: 500
+    consumer:
+      subscription:
+        type: shared                 # 全局默认，具体监听器可覆盖
+        initial-position: earliest
+        mode: durable
+      dead-letter-policy:
+        max-redeliver-count: 3
+        dead-letter-topic: ${spring.pulsar.defaults.topic.tenant}/${spring.pulsar.defaults.topic.namespace}/dlq-common
+        initial-subscription-name: dlq-common-sub
+      retry-enable: true
+    listener:
+      # 容器默认并发，单个 @PulsarListener 可用 concurrency 覆盖
+      concurrency: 4
+
+logging:
+  level:
+    org.apache.pulsar: warn
+    org.springframework.pulsar: info
