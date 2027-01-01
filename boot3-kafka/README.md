@@ -6,9 +6,9 @@
 
 ---
 
-## 一、完整规划（实施前确认的版本）
+## 一、完整规划
 
-### 1.1 目录结构规划（已按此实现）
+### 1.1 目录结构
 
 ```
 boot3-kafka/
@@ -151,7 +151,7 @@ BOOTSTRAP=localhost:9092 bash docs/kafka/init-topics.sh
 - `bootstrap-servers: ${KAFKA_BOOTSTRAP_SERVERS:localhost:9092}`：测试时由 `@EmbeddedKafka` 自动覆盖
 - Producer：`acks=all`、`enable.idempotence=true`、LZ4 压缩、`linger.ms=10`
 - Consumer：`auto.offset.reset=earliest`、`enable-auto-commit=false`、`isolation.level=read_committed`
-- 反序列化：`JsonDeserializer` + `spring.json.trusted.packages=com.small.rose.boot3kafka.dto`
+- 反序列化：`JsonDeserializer` + `spring.json.trusted.packages=com.small.rose.boot3rocketmq.dto`
 - 测试隔离：`spring-kafka-test` 提供进程内 Broker，不占用 9092，也不执行 docker-compose
 
 ---

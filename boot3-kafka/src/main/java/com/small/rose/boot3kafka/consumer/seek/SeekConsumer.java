@@ -1,7 +1,7 @@
-package com.small.rose.boot3kafka.consumer.seek;
+package com.small.rose.boot3rocketmq.consumer.seek;
 
-import com.small.rose.boot3kafka.common.TopicConstants;
-import com.small.rose.boot3kafka.dto.OrderEvent;
+import com.small.rose.boot3rocketmq.common.TopicConstants;
+import com.small.rose.boot3rocketmq.dto.OrderEvent;
 import org.apache.kafka.common.TopicPartition;
 import org.springframework.kafka.annotation.KafkaListener;
 import org.springframework.kafka.listener.ConsumerSeekAware;

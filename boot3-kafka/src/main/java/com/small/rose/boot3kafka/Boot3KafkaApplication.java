@@ -1,4 +1,4 @@
-package com.small.rose.boot3kafka;
+package com.small.rose.boot3rocketmq;
 
 import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;

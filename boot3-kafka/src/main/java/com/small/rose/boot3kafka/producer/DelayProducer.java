@@ -1,9 +1,9 @@
-package com.small.rose.boot3kafka.producer;
+package com.small.rose.boot3rocketmq.producer;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
-import com.small.rose.boot3kafka.common.TopicConstants;
-import com.small.rose.boot3kafka.dto.DelayEnvelope;
-import com.small.rose.boot3kafka.dto.OrderEvent;
+import com.small.rose.boot3rocketmq.common.TopicConstants;
+import com.small.rose.boot3rocketmq.dto.DelayEnvelope;
+import com.small.rose.boot3rocketmq.dto.OrderEvent;
 import org.springframework.kafka.core.KafkaTemplate;
 import org.springframework.stereotype.Component;
 

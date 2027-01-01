@@ -1,4 +1,4 @@
-package com.small.rose.boot3kafka;
+package com.small.rose.boot3rocketmq;
 
 import lombok.extern.slf4j.Slf4j;
 import org.junit.jupiter.api.Test;

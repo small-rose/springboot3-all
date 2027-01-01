@@ -1,6 +1,6 @@
-package com.small.rose.boot3kafka.consumer.p2p;
+package com.small.rose.boot3rocketmq.consumer.p2p;
 
-import com.small.rose.boot3kafka.common.TopicConstants;
+import com.small.rose.boot3rocketmq.common.TopicConstants;
 import org.apache.kafka.clients.consumer.ConsumerRecord;
 import org.springframework.kafka.annotation.KafkaListener;
 import org.springframework.stereotype.Component;

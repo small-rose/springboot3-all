@@ -1,4 +1,4 @@
-package com.small.rose.boot3kafka.common;
+package com.small.rose.boot3rocketmq.common;
 
 /**
  * @Project: springboot3-all

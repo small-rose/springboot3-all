@@ -1,7 +1,7 @@
-package com.small.rose.boot3kafka.consumer.competing;
+package com.small.rose.boot3rocketmq.consumer.competing;
 
-import com.small.rose.boot3kafka.common.TopicConstants;
-import com.small.rose.boot3kafka.dto.OrderEvent;
+import com.small.rose.boot3rocketmq.common.TopicConstants;
+import com.small.rose.boot3rocketmq.dto.OrderEvent;
 import org.apache.kafka.clients.consumer.ConsumerRecord;
 import org.springframework.kafka.annotation.KafkaListener;
 import org.springframework.stereotype.Component;

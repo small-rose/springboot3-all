@@ -1,14 +1,14 @@
-package com.small.rose.boot3kafka.controller;
+package com.small.rose.boot3rocketmq.controller;
 
-import com.small.rose.boot3kafka.common.TopicConstants;
-import com.small.rose.boot3kafka.dto.OrderEvent;
-import com.small.rose.boot3kafka.producer.BatchProducer;
-import com.small.rose.boot3kafka.producer.DelayProducer;
-import com.small.rose.boot3kafka.producer.OrderedProducer;
-import com.small.rose.boot3kafka.producer.PartitionProducer;
-import com.small.rose.boot3kafka.producer.ReplyProducer;
-import com.small.rose.boot3kafka.producer.SimpleProducer;
-import com.small.rose.boot3kafka.producer.TransactionalProducer;
+import com.small.rose.boot3rocketmq.common.TopicConstants;
+import com.small.rose.boot3rocketmq.dto.OrderEvent;
+import com.small.rose.boot3rocketmq.producer.BatchProducer;
+import com.small.rose.boot3rocketmq.producer.DelayProducer;
+import com.small.rose.boot3rocketmq.producer.OrderedProducer;
+import com.small.rose.boot3rocketmq.producer.PartitionProducer;
+import com.small.rose.boot3rocketmq.producer.ReplyProducer;
+import com.small.rose.boot3rocketmq.producer.SimpleProducer;
+import com.small.rose.boot3rocketmq.producer.TransactionalProducer;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;

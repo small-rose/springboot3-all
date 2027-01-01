@@ -1,8 +1,8 @@
-package com.small.rose.boot3kafka.producer;
+package com.small.rose.boot3rocketmq.producer;
 
-import com.small.rose.boot3kafka.common.TopicConstants;
-import com.small.rose.boot3kafka.dto.OrderEvent;
-import com.small.rose.boot3kafka.dto.ReplyEvent;
+import com.small.rose.boot3rocketmq.common.TopicConstants;
+import com.small.rose.boot3rocketmq.dto.OrderEvent;
+import com.small.rose.boot3rocketmq.dto.ReplyEvent;
 import org.apache.kafka.clients.producer.ProducerRecord;
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.kafka.requestreply.ReplyingKafkaTemplate;

@@ -1,8 +1,8 @@
-package com.small.rose.boot3kafka.producer;
+package com.small.rose.boot3rocketmq.producer;
 
-import com.small.rose.boot3kafka.common.TopicConstants;
-import com.small.rose.boot3kafka.dto.OrderEvent;
-import com.small.rose.boot3kafka.dto.PaymentEvent;
+import com.small.rose.boot3rocketmq.common.TopicConstants;
+import com.small.rose.boot3rocketmq.dto.OrderEvent;
+import com.small.rose.boot3rocketmq.dto.PaymentEvent;
 import org.apache.kafka.clients.producer.RecordMetadata;
 import org.springframework.kafka.core.KafkaTemplate;
 import org.springframework.kafka.support.SendResult;

@@ -1,6 +1,6 @@
-package com.small.rose.boot3kafka.config;
+package com.small.rose.boot3rocketmq.config;
 
-import com.small.rose.boot3kafka.common.TopicConstants;
+import com.small.rose.boot3rocketmq.common.TopicConstants;
 import org.apache.kafka.clients.consumer.ConsumerRecord;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;

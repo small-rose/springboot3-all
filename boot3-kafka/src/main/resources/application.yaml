@@ -30,7 +30,7 @@ spring:
       auto-offset-reset: earliest
       enable-auto-commit: false                         # 由容器 ackMode 控制提交时机
       properties:
-        spring.json.trusted.packages: com.small.rose.boot3kafka.dto
+        spring.json.trusted.packages: com.small.rose.boot3rocketmq.dto
         isolation.level: read_committed                 # 案例 8/12：只读已提交事务消息
 
     listener:

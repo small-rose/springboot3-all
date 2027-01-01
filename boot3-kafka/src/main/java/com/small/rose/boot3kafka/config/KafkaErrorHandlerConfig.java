@@ -1,4 +1,4 @@
-package com.small.rose.boot3kafka.config;
+package com.small.rose.boot3rocketmq.config;
 
 import org.springframework.context.annotation.Configuration;
 

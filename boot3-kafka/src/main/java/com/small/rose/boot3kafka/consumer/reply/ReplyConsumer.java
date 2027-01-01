@@ -1,8 +1,8 @@
-package com.small.rose.boot3kafka.consumer.reply;
+package com.small.rose.boot3rocketmq.consumer.reply;
 
-import com.small.rose.boot3kafka.common.TopicConstants;
-import com.small.rose.boot3kafka.dto.OrderEvent;
-import com.small.rose.boot3kafka.dto.ReplyEvent;
+import com.small.rose.boot3rocketmq.common.TopicConstants;
+import com.small.rose.boot3rocketmq.dto.OrderEvent;
+import com.small.rose.boot3rocketmq.dto.ReplyEvent;
 import org.apache.kafka.clients.consumer.ConsumerRecord;
 import org.springframework.kafka.annotation.KafkaListener;
 import org.springframework.messaging.handler.annotation.SendTo;

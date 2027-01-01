@@ -1,4 +1,4 @@
-package com.small.rose.boot3kafka.dto;
+package com.small.rose.boot3rocketmq.dto;
 
 import java.time.LocalDateTime;
 

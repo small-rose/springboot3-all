@@ -1,8 +1,8 @@
-package com.small.rose.boot3kafka.consumer.delay;
+package com.small.rose.boot3rocketmq.consumer.delay;
 
-import com.small.rose.boot3kafka.common.TopicConstants;
-import com.small.rose.boot3kafka.dto.DelayEnvelope;
-import com.small.rose.boot3kafka.dto.OrderEvent;
+import com.small.rose.boot3rocketmq.common.TopicConstants;
+import com.small.rose.boot3rocketmq.dto.DelayEnvelope;
+import com.small.rose.boot3rocketmq.dto.OrderEvent;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import org.springframework.kafka.annotation.KafkaListener;
 import org.springframework.kafka.core.KafkaTemplate;

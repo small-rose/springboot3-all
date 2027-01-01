@@ -1,6 +1,6 @@
-package com.small.rose.boot3kafka.config;
+package com.small.rose.boot3rocketmq.config;
 
-import com.small.rose.boot3kafka.common.TopicConstants;
+import com.small.rose.boot3rocketmq.common.TopicConstants;
 import org.apache.kafka.clients.consumer.ConsumerConfig;
 import org.apache.kafka.clients.consumer.ConsumerRebalanceListener;
 import org.apache.kafka.common.TopicPartition;
@@ -36,7 +36,7 @@ public class KafkaConsumerConfig {
         Map<String, Object> props = new HashMap<>(properties.buildConsumerProperties());
         props.put(ConsumerConfig.KEY_DESERIALIZER_CLASS_CONFIG, StringDeserializer.class);
         props.put(ConsumerConfig.VALUE_DESERIALIZER_CLASS_CONFIG, JsonDeserializer.class);
-        props.put(JsonDeserializer.TRUSTED_PACKAGES, "com.small.rose.boot3kafka.dto");
+        props.put(JsonDeserializer.TRUSTED_PACKAGES, "com.small.rose.boot3rocketmq.dto");
         props.put(JsonDeserializer.USE_TYPE_INFO_HEADERS, true);
         return new DefaultKafkaConsumerFactory<>(props);
     }
