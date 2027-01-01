@@ -1,0 +1,46 @@
+# ============================================================
+# RocketMQ 5.x 本地开发集群（NameServer + Broker + Dashboard）
+# 【重要】本文件仅提供，不自动执行；用户自行搭建 Broker 后运行案例
+# 启动命令：docker compose -f docker-compose.yml up -d
+# 停止命令：docker compose -f docker-compose.yml down
+# ============================================================
+version: '3.8'
+
+services:
+  # NameServer：路由注册中心，客户端通过 9876 发现 Broker
+  namesrv:
+    image: apache/rocketmq:5.3.1
+    container_name: rmq-namesrv
+    ports:
+      - "9876:9876"
+    command: sh mqnamesrv
+    environment:
+      JAVA_OPT_EXT: "-Xms512m -Xmx512m"
+
+  # Broker：v4 remoting 协议直连，本模块 starter 2.3.3 连接此端口
+  broker:
+    image: apache/rocketmq:5.3.1
+    container_name: rmq-broker
+    depends_on:
+      - namesrv
+    ports:
+      - "10911:10911"   # remoting 客户端端口
+      - "10909:10909"   # VIP 通道（可选）
+    volumes:
+      # broker.conf 挂载：开启 SQL92 过滤、消息轨迹、自动建死信队列等
+      - ./broker.conf:/home/rocketmq/rocketmq-5.3.1/conf/broker.conf
+    command: >
+      sh -c "sh mqbroker -n namesrv:9876 -c /home/rocketmq/rocketmq-5.3.1/conf/broker.conf"
+    environment:
+      JAVA_OPT_EXT: "-Xms1g -Xmx1g"
+
+  # Dashboard：可视化查看 Topic / 消息 / 消费组
+  dashboard:
+    image: apacherocketmq/rocketmq-dashboard:latest
+    container_name: rmq-dashboard
+    depends_on:
+      - namesrv
+    ports:
+      - "8080:8080"
+    environment:
+      JAVA_OPTS: "-Drocketmq.namesrv.addr=namesrv:9876 -Dcom.rocketmq.sendMessageWithVIPChannel=false"

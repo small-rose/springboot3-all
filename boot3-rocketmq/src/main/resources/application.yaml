@@ -1,0 +1,35 @@
+server:
+  port: 8084   # 与 boot3-pulsar(8081)/JTA(8082)/boot3-kafka(8083) 错开
+
+spring:
+  application:
+    name: boot3-rocketmq
+  jackson:
+    default-property-inclusion: non_null   # record 序列化时空字段不输出，减小消息体
+
+# ============================================================
+# RocketMQ 客户端配置（v4 remoting 直连 Broker）
+# 注意：Spring Boot 官方 BOM 不管理 RocketMQ，版本由 pom 显式声明（starter 2.3.3）
+# ============================================================
+rocketmq:
+  name-server: 127.0.0.1:9876          # NameServer 地址，多地址用 ; 分隔
+  producer:
+    group: gid-order-producer           # 通用生产者组（事务另有专用组）
+    send-message-timeout: 5000          # 同步发送超时 5s
+    retry-times-when-send-failed: 2     # 同步发送失败重试次数
+    retry-times-when-send-async-failed: 2
+    compress-message-body-threshold: 4096   # 超过 4KB 自动压缩（场景 18）
+    max-message-size: 4194304           # 4MB 消息体上限
+    tls-enable: false
+  consumer:
+    access-key:                         # 开启 ACL 时才填（场景 17）
+    secret-key:
+  pull-consumer:
+    pull-batch-size: 32                 # 场景 15 拉取批大小
+  listener-container:
+    auto-start: true
+
+logging:
+  level:
+    com.small.rose.boot3rocketmq: INFO
+    org.apache.rocketmq: WARN           # 降低客户端心跳等噪音日志
