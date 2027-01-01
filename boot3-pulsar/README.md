@@ -1,10 +1,84 @@
 # boot3-pulsar 应用场景案例
 
-基于 **Spring Boot 3.5.16 + Spring Pulsar**（`spring-boot-starter-pulsar`）的 Pulsar 消息模式实战示例。所有场景统一使用订单事件 `OrderEvent`（JSON Schema）作为消息体，覆盖点对点、扇出、竞争消费、按 key 保序、延迟投递、事务消息（含双方案对照）六类典型应用场景。
+基于 **Spring Boot 3.5.16 + Spring Pulsar 1.2.18 + Apache Pulsar Client 4.0.11**（Java 17）的消息模式实战示例。所有场景统一使用订单事件 `OrderEvent`（JSON Schema）作为消息体，覆盖点对点、扇出、竞争消费、按 key 保序、延迟投递、事务消息（含双方案对照）六类典型应用场景。
 
 ---
 
-## 一、场景总览
+## 一、组件版本
+
+所有依赖版本由 `pom.xml` 中的 Spring Boot parent BOM **统一管理**，项目未单独指定第三方依赖版本。
+
+| 组件 | 版本 | 来源 / 说明 |
+|------|------|-------------|
+| JDK | Java 17 | `pom.xml` 的 `<java.version>17</java.version>` |
+| Spring Boot | 3.5.16 | parent `spring-boot-starter-parent`，决定下表全部版本 |
+| Maven Wrapper | Maven 3.10.2 | `.mvn/wrapper/maven-wrapper.properties`（wrapperVersion 3.3.4，`distributionType=only-script`） |
+| Spring Boot Maven Plugin | 3.5.16 | 由 parent 的 `pluginManagement` 管理 |
+| `spring-boot-starter-pulsar` | 3.5.16 | Boot 管理的 Starter |
+| Spring Pulsar（`spring-pulsar` / `spring-pulsar-client` 等） | 1.2.18 | Boot 属性 `spring-pulsar.version`，经 `spring-pulsar-bom` 引入 |
+| Apache Pulsar Client（`pulsar-client-all` / `pulsar-client-api` / `pulsar-client-admin-api`） | 4.0.11 | Boot 属性 `pulsar.version` → `pulsar-bom`；注意 `spring-pulsar 1.2.18` 自身声明 `pulsar-client-all:3.3.9`，但被 Boot BOM 覆盖，实际解析为 **4.0.11** |
+| Pulsar Broker（外部服务，建议版本） | 4.0.x | 本模块事务配置与 `initialize-transaction-coordinator-metadata` 命令按 Pulsar 4.0.x 验证 |
+| `spring-boot-starter-web` | 3.5.16 | REST 触发接口（`DemoController`） |
+| `spring-boot-starter-actuator` | 3.5.16 | 运维指标端点 |
+| `spring-boot-starter-validation` | 3.5.16 | 参数校验 |
+| Jackson（`jackson-bom` / `jackson-databind`） | 2.21.4 | Boot 属性 `jackson-bom.version`，用于 `OrderEvent` JSON Schema 序列化 |
+| `spring-boot-starter-test`（JUnit Jupiter / Mockito） | 3.5.16（JUnit 5.12.2 / Mockito 5.17.0） | `test` scope |
+| `spring-boot-properties-migrator` | 3.5.16 | `runtime` scope，配置属性迁移提示 |
+
+**端口约定**：应用 HTTP `8081`、Pulsar 二进制协议 `6650`、Pulsar Admin HTTP `8080`，三者不冲突。
+
+---
+
+## 二、目录结构
+
+```
+boot3-pulsar/
+├── README.md                          # 本文档：版本、目录、场景总览与案例详解
+├── pom.xml                            # Boot 3.5.16 parent（Java 17）
+├── .gitignore / .gitattributes        # 工程骨架
+├── mvnw / mvnw.cmd / .mvn/wrapper/    # Maven Wrapper（Maven 3.10.2）
+└── src/
+    ├── main/java/com/small/rose/boot3pulsar/
+    │   ├── Boot3PulsarApplication.java          # 启动类
+    │   ├── common/
+    │   │   └── TopicConstants.java              # Topic / 订阅名 / 死信常量（persistent://public/default/）
+    │   ├── config/
+    │   │   ├── PulsarConfig.java                # JSON Schema 映射 + 事务超时 30s
+    │   │   ├── PulsarTopicConfig.java           # CommandLineRunner 启动时补建 Topic
+    │   │   ├── ConsumerCustomizerConfig.java    # 全局消费者定制：接收队列 1000 + retry
+    │   │   └── BackoffConfig.java               # nack 退避（1s→2s→…→30s）+ 死信策略
+    │   ├── dto/
+    │   │   └── OrderEvent.java                  # 统一订单事件消息体（JSON Schema）
+    │   ├── producer/
+    │   │   ├── SimpleProducer.java              # 通用发送（p2p / fanout / m2m / txn-in）
+    │   │   ├── OrderedProducer.java             # 按 key + CustomPartition 路由保序
+    │   │   ├── DelayedProducer.java             # deliverAfter / deliverAt 延迟投递
+    │   │   └── txn/
+    │   │       ├── TransactionalProducerServiceA.java  # 容器级事务内 send
+    │   │       └── TransactionalProducerServiceB.java  # executeInTransaction 本地事务
+    │   ├── consumer/
+    │   │   ├── p2p/OneToOneConsumer.java              # 场景 1：Exclusive 独占
+    │   │   ├── fanout/FanoutConsumerA/B/C.java        # 场景 2：多订阅名扇出
+    │   │   ├── competing/CompetingWorkerA/B.java      # 场景 3/4：Shared 竞争消费
+    │   │   ├── ordered/KeySharedConsumer.java         # 场景 5：Key_Shared 保序
+    │   │   ├── delay/DelayConsumer.java               # 场景 6：延迟消息接收
+    │   │   └── txn/TxnConsumeProduceConsumerA/B.java  # 场景 7：事务收发对照
+    │   └── controller/
+    │       └── DemoController.java              # 统一 REST 触发入口
+    ├── main/resources/
+    │   ├── application.yaml                     # 端口 8081、Client/Admin 地址、事务与默认生产消费配置
+    │   └── broker/
+    │       ├── broker.conf.snippet              # Broker 事务三开关配置片段
+    │       └── init-topics.sh                   # Topic / 命名空间 / 事务元数据初始化脚本
+    └── test/java/com/small/rose/boot3pulsar/
+        └── Boot3PulsarApplicationTests.java     # Spring 上下文加载测试
+```
+
+主源码共 **23 个 Java 文件**：1 启动类 + 1 常量 + 4 配置 + 1 DTO + 5 生产者 + 10 消费者 + 1 控制器；另有 3 个 resources 文件与 1 个测试类。
+
+---
+
+## 三、场景总览
 
 | # | 场景 | Topic | 订阅类型 | 生产者 | 消费者 | 核心机制 |
 |---|------|-------|----------|--------|--------|----------|
@@ -19,9 +93,9 @@ Topic 常量统一定义在 `com.small.rose.boot3pulsar.common.TopicConstants`�
 
 ---
 
-## 二、前置准备
+## 四、前置准备
 
-### 2.1 Broker 配置（`src/main/resources/broker/broker.conf.snippet`）
+### 4.1 Broker 配置（`src/main/resources/broker/broker.conf.snippet`）
 
 ```
 transactionCoordinatorEnabled=true                 # 事务总开关
@@ -31,7 +105,7 @@ allowAutoTopicCreation=false                       # 生产环境关闭自动创
 allowAutoSubscriptionCreation=false
 ```
 
-### 2.2 Topic 与元数据初始化（`src/main/resources/broker/init-topics.sh`）
+### 4.2 Topic 与元数据初始化（`src/main/resources/broker/init-topics.sh`）
 
 > 脚本内部使用 `bin/pulsar-admin` / `bin/pulsar` 相对路径，必须先 `cd` 到 Pulsar 安装目录，再用绝对路径引用该脚本执行。
 
@@ -42,7 +116,7 @@ allowAutoSubscriptionCreation=false
 
 > 应用启动时 `PulsarTopicConfig`（`CommandLineRunner`）也会通过 `PulsarAdmin` 自动补建 Topic，仅为演示方便；生产环境应关闭自动建 Topic，改由脚本或运维流程管理。
 
-### 2.3 应用配置要点（`application.yaml`）
+### 4.3 应用配置要点（`application.yaml`）
 
 - `server.port: 8081`：应用 HTTP 端口，与 Pulsar Admin 的 8080 错开
 - `spring.pulsar.client.service-url: pulsar://localhost:6650`（二进制协议端口）
@@ -54,7 +128,7 @@ allowAutoSubscriptionCreation=false
 
 ---
 
-## 三、场景案例详解
+## 五、场景案例详解
 
 ### 场景 1：1 对 1 点对点（Exclusive）
 
@@ -179,7 +253,7 @@ allowAutoSubscriptionCreation=false
 
 ---
 
-## 四、REST 触发接口一览
+## 六、REST 触发接口一览
 
 控制器：`controller/DemoController.java`，基础路径 `/api/demo`
 
@@ -203,7 +277,7 @@ curl -X POST 'http://localhost:8081/api/demo/send/order-txn-in?userId=user1'
 
 ---
 
-## 五、公共基础设施
+## 七、公共基础设施
 
 | 能力 | 代码位置 | 说明 |
 |------|----------|------|
@@ -216,7 +290,7 @@ curl -X POST 'http://localhost:8081/api/demo/send/order-txn-in?userId=user1'
 
 ---
 
-## 六、运行与验证
+## 八、运行与验证
 
 ```bash
 # 1. 启动 Pulsar standalone，并应用 broker.conf.snippet 中的事务配置
@@ -229,12 +303,12 @@ bash /path/to/boot3-pulsar/src/main/resources/broker/init-topics.sh
 mvn -f /path/to/boot3-pulsar/pom.xml spring-boot:run
 # 或 java -jar target/boot3-pulsar-0.0.1-SNAPSHOT.jar
 
-# 4. 触发场景（见第四节 curl 示例），观察控制台各消费者日志
+# 4. 触发场景（见第六节 curl 示例），观察控制台各消费者日志
 ```
 
 ---
 
-## 七、实现注意事项（踩坑提示）
+## 九、实现注意事项（踩坑提示）
 
 1. **端口已错开**：`application.yaml` 已固定 `server.port: 8081`，与 Pulsar Admin 的 8080 不冲突；需要改端口时用 `--server.port=xxxx` 覆盖即可。
 2. **全局消费者定制已生效**：`ConsumerCustomizerConfig` 带 `@Configuration`，`globalConsumerCustomizer` 会注册；但 `enableRetry` 仅对 Shared / Key_Shared 订阅生效，Exclusive 订阅不受影响。
